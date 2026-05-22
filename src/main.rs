@@ -1,4 +1,4 @@
-use std::{error::Error, fs};
+use std::{char, error::Error, fs};
 
 use clap::Parser;
 
@@ -39,6 +39,94 @@ impl UM {
             finger: 0,
         })
     }
+
+    fn spin(&mut self) {
+        loop {
+            let platter = self.programs[0][self.finger as usize];
+            let op = platter >> 28;
+            let c = (platter & ((1 << 3) - 1)) as usize;
+            let b = ((platter >> 3) & ((1 << 3) - 1)) as usize;
+            let a = ((platter >> 6) & ((1 << 3) - 1)) as usize;
+
+            match op {
+                0 => {
+                    // Conditional Move
+                    if self.registers[c] != 0 {
+                        self.registers[a] = self.registers[b];
+                    }
+                }
+                1 => {
+                    // Array Index
+                    self.registers[a] =
+                        self.programs[self.registers[b] as usize][self.registers[c] as usize];
+                }
+                2 => {
+                    // Array Amendment
+                    println!("Op(2): unimplemented!");
+                }
+                3 => {
+                    // Addition
+                    println!("Op(3): unimplemented!");
+                }
+                4 => {
+                    // Multiplication
+                    println!("Op(4): unimplemented!");
+                }
+                5 => {
+                    // Division
+                    self.registers[a] = self.registers[b] / self.registers[c];
+                }
+                6 => {
+                    // Not-And
+                    println!("Op(6): unimplemented!");
+                }
+                7 => {
+                    // Halt
+                    println!("HALT.");
+                    println!("{:?}", self.registers);
+                    break;
+                }
+                8 => {
+                    // Allocation
+                    println!("Op(8): unimplemented!");
+                }
+                9 => {
+                    // Abandonment
+                    println!("Op(9): unimplemented!");
+                }
+                10 => {
+                    // Output
+                    let Some(ch) = char::from_u32(self.registers[c]) else {
+                        eprintln!("有効な文字コードではありません: {}", self.registers[c]);
+                        break;
+                    };
+                    print!("{}", ch);
+                }
+                11 => {
+                    // Input
+                    println!("Op(11): unimplemented!");
+                }
+                12 => {
+                    // Load Program
+                    if self.registers[b] != 0 {
+                        // Copy
+                        println!("Op(12): Load Program Copy is not implemented!");
+                    }
+                    self.finger = self.registers[c];
+                    continue;
+                }
+                13 => {
+                    // Orthography
+                    let value = platter & ((1 << 25) - 1); // 右側25ビットの値
+                    let a = (platter << 4) >> 29; // 26, 27, 28ビットの値
+                    self.registers[a as usize] = value;
+                }
+                _ => unreachable!(),
+            }
+
+            self.finger += 1;
+        }
+    }
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -48,6 +136,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     let mut um = UM::new(&args.path.expect("path must be specified."))?;
+    um.spin();
 
     Ok(())
 }

@@ -20,6 +20,7 @@ struct UM {
     registers: [u32; 8],
     programs: Vec<Vec<u32>>,
     finger: u32,
+    freelist: Vec<usize>,
 }
 
 impl UM {
@@ -37,6 +38,7 @@ impl UM {
             registers: [0, 0, 0, 0, 0, 0, 0, 0],
             programs: vec![program.unwrap()],
             finger: 0,
+            freelist: vec![],
         })
     }
 
@@ -88,12 +90,25 @@ impl UM {
                 8 => {
                     // Allocation
                     let platters: Vec<u32> = vec![0; self.registers[c] as usize];
-                    self.registers[b] = self.programs.len() as u32;
-                    self.programs.push(platters);
+                    let ptr = match self.freelist.pop() {
+                        Some(n) => {
+                            // Re-allocate
+                            self.programs[n] = platters;
+                            n
+                        }
+                        None => {
+                            // Allocate
+                            let n = self.programs.len();
+                            self.programs.push(platters);
+                            n
+                        }
+                    };
+
+                    self.registers[b] = ptr as u32;
                 }
                 9 => {
                     // Abandonment
-                    // println!("Op(9): unimplemented!");
+                    self.freelist.push(self.registers[c] as usize);
                 }
                 10 => {
                     // Output

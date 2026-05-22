@@ -1,4 +1,9 @@
-use std::{char, error::Error, fs};
+use std::{
+    char,
+    error::Error,
+    fs,
+    io::{self, stdout, Read, Write},
+};
 
 use clap::Parser;
 
@@ -117,10 +122,13 @@ impl UM {
                         break;
                     };
                     print!("{}", ch);
+                    stdout().flush().unwrap();
                 }
                 11 => {
                     // Input
-                    println!("Op(11): unimplemented!");
+                    let mut buf = [0_u8];
+                    io::stdin().read_exact(&mut buf).unwrap();
+                    self.registers[c] = buf[0] as u32;
                 }
                 12 => {
                     // Load Program

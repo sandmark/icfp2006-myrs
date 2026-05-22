@@ -62,7 +62,8 @@ impl UM {
                 }
                 2 => {
                     // Array Amendment
-                    println!("Op(2): unimplemented!");
+                    self.programs[self.registers[a] as usize][self.registers[b] as usize] =
+                        self.registers[c];
                 }
                 3 => {
                     // Addition
@@ -88,11 +89,13 @@ impl UM {
                 }
                 8 => {
                     // Allocation
-                    println!("Op(8): unimplemented!");
+                    let platters: Vec<u32> = vec![0; self.registers[c] as usize];
+                    self.registers[b] = self.programs.len() as u32;
+                    self.programs.push(platters);
                 }
                 9 => {
                     // Abandonment
-                    println!("Op(9): unimplemented!");
+                    // println!("Op(9): unimplemented!");
                 }
                 10 => {
                     // Output
@@ -110,7 +113,7 @@ impl UM {
                     // Load Program
                     if self.registers[b] != 0 {
                         // Copy
-                        println!("Op(12): Load Program Copy is not implemented!");
+                        self.programs[0] = self.programs[self.registers[b] as usize].clone();
                     }
                     self.finger = self.registers[c];
                     continue;

@@ -66,11 +66,11 @@ impl UM {
                 }
                 3 => {
                     // Addition
-                    println!("Op(3): unimplemented!");
+                    self.registers[a] = self.registers[b].wrapping_add(self.registers[c]);
                 }
                 4 => {
                     // Multiplication
-                    println!("Op(4): unimplemented!");
+                    self.registers[a] = self.registers[b].wrapping_mul(self.registers[c]);
                 }
                 5 => {
                     // Division
@@ -78,7 +78,7 @@ impl UM {
                 }
                 6 => {
                     // Not-And
-                    println!("Op(6): unimplemented!");
+                    self.registers[a] = !(self.registers[b] & self.registers[c]);
                 }
                 7 => {
                     // Halt

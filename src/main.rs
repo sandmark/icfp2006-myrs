@@ -83,8 +83,6 @@ impl UM {
                 }
                 7 => {
                     // Halt
-                    println!("HALT.");
-                    println!("{:?}", self.registers);
                     break;
                 }
                 8 => {

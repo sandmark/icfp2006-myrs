@@ -157,9 +157,7 @@ impl UM {
                 13 => {
                     // Orthography
                     let value = platter & ((1 << 25) - 1); // 右側25ビットの値
-
-                    // FIXME: (platter >> 25) & 0b111 のほうが直感的
-                    let a = (platter << 4) >> 29; // 25, 26, 27ビットの値
+                    let a = (platter >> 25) & 0b111; // 25, 26, 27ビットの値
                     self.registers[a as usize] = value;
                 }
                 _ => {

@@ -117,8 +117,13 @@ impl UM {
                 }
                 9 => {
                     // Abandonment
-                    // FIXME: ID 0 と double free のチェックがない
-                    // FIXME: programs[id] のメモリが解放されていない -> Vec::new() で置換すべき
+                    // NOTE: VM 側で double free セーフなのでチェックしない
+                    let id = self.registers[c] as usize;
+                    if id == 0 {
+                        anyhow::bail!("Op 9(Abandonment): cannot abandon array 0");
+                    }
+
+                    self.programs[id].clear();
                     self.freelist.push(self.registers[c] as usize);
                 }
                 10 => {

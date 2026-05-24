@@ -42,8 +42,7 @@ impl UM {
 
         Ok(Self {
             registers: [0; 8],
-            // FIXME: use anyhow
-            programs: vec![program.unwrap()],
+            programs: vec![program.context("loading program")?],
             finger: 0,
             freelist: vec![],
         })

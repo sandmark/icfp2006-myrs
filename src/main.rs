@@ -1,10 +1,9 @@
 use std::{
-    char,
-    error::Error,
-    fs,
+    char, fs,
     io::{self, stdout, Read, Write},
 };
 
+use anyhow::{Context, Result};
 use clap::Parser;
 
 #[derive(Parser, Debug)]
@@ -17,7 +16,7 @@ struct Args {
 
     /// path to UMIX VM
     #[arg()]
-    path: Option<String>,
+    path: String,
 }
 
 /// UMIX VM
@@ -29,12 +28,14 @@ struct UM {
 }
 
 impl UM {
-    fn new(path: &str) -> Result<Self, Box<dyn Error>> {
-        let bytes = fs::read(path)?;
-        let program: Result<Vec<u32>, Box<dyn Error>> = bytes
+    fn new(path: &str) -> Result<Self> {
+        let bytes = fs::read(path).with_context(|| format!("reading bytes from file `{path}`"))?;
+        let program: Result<Vec<u32>> = bytes
             .chunks_exact(4)
             .map(|chunk| {
-                let array = chunk.try_into()?;
+                let array = chunk
+                    .try_into()
+                    .with_context(|| format!("constructing u32 from {chunk:?}"))?;
                 Ok(u32::from_be_bytes(array))
             })
             .collect();
@@ -47,7 +48,7 @@ impl UM {
         })
     }
 
-    fn spin(&mut self) {
+    fn spin(&mut self) -> Result<()> {
         loop {
             let platter = self.programs[0][self.finger as usize];
             let op = platter >> 28;
@@ -90,7 +91,7 @@ impl UM {
                 }
                 7 => {
                     // Halt
-                    break;
+                    break Ok(());
                 }
                 8 => {
                     // Allocation
@@ -117,12 +118,11 @@ impl UM {
                 }
                 10 => {
                     // Output
-                    let Some(ch) = char::from_u32(self.registers[c]) else {
-                        eprintln!("有効な文字コードではありません: {}", self.registers[c]);
-                        break;
-                    };
+                    let ch = char::from_u32(self.registers[c]).with_context(|| {
+                        format!("Op 10(Output): char from u32 {}", self.registers[c])
+                    })?;
                     print!("{}", ch);
-                    stdout().flush().unwrap();
+                    stdout().flush().context("Op 10(Output): flushing stdout")?;
                 }
                 11 => {
                     // Input
@@ -153,14 +153,12 @@ impl UM {
     }
 }
 
-fn main() -> Result<(), Box<dyn Error>> {
+fn main() -> Result<()> {
     let args = Args::parse();
     if args.verbose {
         println!("DEBUG {args:?}");
     }
 
-    let mut um = UM::new(&args.path.expect("path must be specified."))?;
-    um.spin();
-
-    Ok(())
+    let mut um = UM::new(&args.path)?;
+    um.spin()
 }

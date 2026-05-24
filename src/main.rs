@@ -40,7 +40,7 @@ impl UM {
             .collect();
 
         Ok(Self {
-            registers: [0, 0, 0, 0, 0, 0, 0, 0],
+            registers: [0; 8],
             programs: vec![program.unwrap()],
             finger: 0,
             freelist: vec![],

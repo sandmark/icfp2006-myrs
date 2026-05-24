@@ -137,12 +137,15 @@ impl UM {
                 11 => {
                     // Input
                     let mut buf = [0_u8];
+                    let n = io::stdin()
+                        .read(&mut buf)
+                        .context("Op 11(Input): reading character")?;
 
-                    // FIXME: EOF で panic する
-                    // 仕様: EOF のときはレジスタ C を 0xFFFFFFFF にする
-                    // read を使って Ok(0) を EOF として処理する
-                    io::stdin().read_exact(&mut buf).unwrap();
-                    self.registers[c] = buf[0] as u32;
+                    self.registers[c] = if n == 0 {
+                        0xFFFFFFFF // EOF
+                    } else {
+                        buf[0] as u32
+                    };
                 }
                 12 => {
                     // Load Program

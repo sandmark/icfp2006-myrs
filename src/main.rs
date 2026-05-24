@@ -179,8 +179,7 @@ impl UM {
 fn main() -> Result<()> {
     let args = Args::parse();
     if args.verbose {
-        // UM 出力と混ざるため stderr にすべき
-        println!("DEBUG {args:?}");
+        eprintln!("DEBUG {args:?}");
     }
 
     let mut um = UM::new(&args.path)?;

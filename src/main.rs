@@ -84,7 +84,9 @@ impl UM {
                 }
                 5 => {
                     // Division
-                    // FIXME: ゼロ除算で panic する。 anyhow::bail! すべき
+                    if self.registers[c] == 0 {
+                        anyhow::bail!("Op 5(Division): Divide by zero");
+                    }
                     self.registers[a] = self.registers[b] / self.registers[c];
                 }
                 6 => {

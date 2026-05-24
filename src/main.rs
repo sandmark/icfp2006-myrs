@@ -42,6 +42,7 @@ impl UM {
 
         Ok(Self {
             registers: [0; 8],
+            // FIXME: use anyhow
             programs: vec![program.unwrap()],
             finger: 0,
             freelist: vec![],
@@ -83,6 +84,7 @@ impl UM {
                 }
                 5 => {
                     // Division
+                    // FIXME: ゼロ除算で panic する。 anyhow::bail! すべき
                     self.registers[a] = self.registers[b] / self.registers[c];
                 }
                 6 => {
@@ -114,19 +116,31 @@ impl UM {
                 }
                 9 => {
                     // Abandonment
+                    // FIXME: ID 0 と double free のチェックがない
+                    // FIXME: programs[id] のメモリが解放されていない -> Vec::new() で置換すべき
                     self.freelist.push(self.registers[c] as usize);
                 }
                 10 => {
                     // Output
+                    // FIXME: char::from_u32(200) のとき U+00C8 となり
+                    // UTF-8 2バイト列 (0xC3, 0x88) を出力してしまう。
+                    // stdout().write_all(&[byte]) で書くべき。
                     let ch = char::from_u32(self.registers[c]).with_context(|| {
                         format!("Op 10(Output): char from u32 {}", self.registers[c])
                     })?;
                     print!("{}", ch);
+
+                    // FIXME: バイトごとに flush は極端に遅い
+                    // BufWriter<Stdout> を UM に持たせれば 10~100 倍高速化
                     stdout().flush().context("Op 10(Output): flushing stdout")?;
                 }
                 11 => {
                     // Input
                     let mut buf = [0_u8];
+
+                    // FIXME: EOF で panic する
+                    // 仕様: EOF のときはレジスタ C を 0xFFFFFFFF にする
+                    // read を使って Ok(0) を EOF として処理する
                     io::stdin().read_exact(&mut buf).unwrap();
                     self.registers[c] = buf[0] as u32;
                 }
@@ -134,6 +148,7 @@ impl UM {
                     // Load Program
                     if self.registers[b] != 0 {
                         // Copy
+                        // TODO: 最適化候補 -> Rc, CoW など
                         self.programs[0] = self.programs[self.registers[b] as usize].clone();
                     }
                     self.finger = self.registers[c];
@@ -142,10 +157,15 @@ impl UM {
                 13 => {
                     // Orthography
                     let value = platter & ((1 << 25) - 1); // 右側25ビットの値
+
+                    // FIXME: (platter >> 25) & 0b111 のほうが直感的
                     let a = (platter << 4) >> 29; // 26, 27, 28ビットの値
                     self.registers[a as usize] = value;
                 }
-                _ => unreachable!(),
+                _ => {
+                    // malformed input で到達しうるため bail! すべき
+                    unreachable!()
+                }
             }
 
             self.finger += 1;
@@ -156,6 +176,7 @@ impl UM {
 fn main() -> Result<()> {
     let args = Args::parse();
     if args.verbose {
+        // UM 出力と混ざるため stderr にすべき
         println!("DEBUG {args:?}");
     }
 

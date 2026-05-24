@@ -166,9 +166,8 @@ impl UM {
                     let a = (platter >> 25) & 0b111; // 25, 26, 27ビットの値
                     self.registers[a as usize] = value;
                 }
-                _ => {
-                    // malformed input で到達しうるため bail! すべき
-                    unreachable!()
+                n => {
+                    anyhow::bail!("malformed input: op code `{n}`");
                 }
             }
 

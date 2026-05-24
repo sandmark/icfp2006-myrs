@@ -1,5 +1,5 @@
 use std::{
-    char, fs,
+    fs,
     io::{self, stdout, Read, Write},
 };
 
@@ -122,13 +122,10 @@ impl UM {
                 }
                 10 => {
                     // Output
-                    // FIXME: char::from_u32(200) のとき U+00C8 となり
-                    // UTF-8 2バイト列 (0xC3, 0x88) を出力してしまう。
-                    // stdout().write_all(&[byte]) で書くべき。
-                    let ch = char::from_u32(self.registers[c]).with_context(|| {
-                        format!("Op 10(Output): char from u32 {}", self.registers[c])
+                    let byte = self.registers[c] as u8; // 上位ビット切り捨て
+                    stdout().write_all(&[byte]).with_context(|| {
+                        format!("Op 10(Output): writing `[{byte:?}]` to stdout")
                     })?;
-                    print!("{}", ch);
 
                     // FIXME: バイトごとに flush は極端に遅い
                     // BufWriter<Stdout> を UM に持たせれば 10~100 倍高速化
@@ -142,7 +139,7 @@ impl UM {
                         .context("Op 11(Input): reading character")?;
 
                     self.registers[c] = if n == 0 {
-                        0xFFFFFFFF // EOF
+                        u32::MAX // EOF
                     } else {
                         buf[0] as u32
                     };

@@ -98,17 +98,17 @@ impl UM {
                 }
                 8 => {
                     // Allocation
-                    let platters: Vec<u32> = vec![0; self.registers[c] as usize];
+                    let size = self.registers[c] as usize;
                     let ptr = match self.freelist.pop() {
                         Some(n) => {
-                            // Re-allocate
-                            self.programs[n] = platters;
+                            // NOTE: freelist ヒットでバッファを再利用
+                            self.programs[n].resize(size, 0); // capacity が足りれば realloc しない
                             n
                         }
                         None => {
                             // Allocate
                             let n = self.programs.len();
-                            self.programs.push(platters);
+                            self.programs.push(vec![0; size]);
                             n
                         }
                     };

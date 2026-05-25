@@ -52,9 +52,9 @@ impl UM {
         loop {
             let platter = self.programs[0][self.finger as usize];
             let op = platter >> 28;
-            let c = (platter & ((1 << 3) - 1)) as usize;
-            let b = ((platter >> 3) & ((1 << 3) - 1)) as usize;
-            let a = ((platter >> 6) & ((1 << 3) - 1)) as usize;
+            let c = (platter & 0b111) as usize;
+            let b = ((platter >> 3) & 0b111) as usize;
+            let a = ((platter >> 6) & 0b111) as usize;
 
             match op {
                 0 => {

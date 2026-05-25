@@ -23,7 +23,7 @@ struct Args {
 struct UM {
     registers: [u32; 8],
     programs: Vec<Vec<u32>>,
-    finger: u32,
+    finger: usize,
     freelist: Vec<usize>,
 }
 
@@ -50,7 +50,7 @@ impl UM {
 
     fn spin(&mut self) -> Result<()> {
         loop {
-            let platter = self.programs[0][self.finger as usize];
+            let platter = self.programs[0][self.finger];
             let op = platter >> 28;
             let c = (platter & 0b111) as usize;
             let b = ((platter >> 3) & 0b111) as usize;
@@ -157,7 +157,7 @@ impl UM {
                         // TODO: 最適化候補 -> Rc, CoW など
                         self.programs[0] = self.programs[self.registers[b] as usize].clone();
                     }
-                    self.finger = self.registers[c];
+                    self.finger = self.registers[c] as usize;
                     continue;
                 }
                 13 => {
